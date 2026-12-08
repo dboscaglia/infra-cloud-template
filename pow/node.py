@@ -18,7 +18,6 @@ TODO(TF), none of this is implemented. It is your Trabajo Final:
     chains, validate them (blockchain.validate_chain) and keep the best one
     (blockchain.choose_best_chain). Should a new block also be pushed to the
     peers instead of waiting for a sync?
-  - Adjustable difficulty (blockchain.DIFFICULTY is a constant).
   - Mempool rules: today ANY transaction is accepted (negative amounts,
     duplicates, no signature, no balance check). Define what is valid.
   - Concurrency: FastAPI runs these endpoints in a thread pool. Two /mine at
