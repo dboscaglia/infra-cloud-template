@@ -3,7 +3,7 @@
 It runs as ONE node and already answers the contract the course uses
 (port 8090, the same paths the chart, the ServiceMonitor and the docs expect):
   - GET  /healthz   -> {"status": "ok"}
-  - GET  /metrics   -> Prometheus, with pow_block_height
+  - GET  /metrics   -> Prometheus, with pow_block_height and pow_difficulty
   - GET  /chain     -> the local chain, as JSON
   - GET  /tx        -> the pending transactions
   - POST /tx        -> {"sender": "ana", "to": "beto", "amount": 1}
@@ -49,6 +49,7 @@ PORT = int(os.environ.get("PORT", "8090"))
 PEERS = [p.strip() for p in os.environ.get("PEERS", "").split(",") if p.strip()]
 
 BLOCK_HEIGHT = Gauge("pow_block_height", "Height of the local chain (last block index)")
+DIFFICULTY_GAUGE = Gauge("pow_difficulty", "Difficulty (leading hex zeros) of the last block")
 
 # TODO(TF): mempool rules and concurrency safety (see the module docstring).
 pending_tx: list[dict[str, Any]] = []
@@ -75,7 +76,9 @@ def save_chain(chain: list[Block]) -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    BLOCK_HEIGHT.set(load_chain()[-1].index)
+    last = load_chain()[-1]
+    BLOCK_HEIGHT.set(last.index)
+    DIFFICULTY_GAUGE.set(last.difficulty)
     yield
 
 
@@ -117,6 +120,7 @@ def mine_block() -> dict[str, Any]:
     chain.append(block)
     save_chain(chain)
     BLOCK_HEIGHT.set(block.index)
+    DIFFICULTY_GAUGE.set(block.difficulty)
     return {"mined": block.to_dict()}
 
 

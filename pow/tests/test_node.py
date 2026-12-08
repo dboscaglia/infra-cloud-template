@@ -55,3 +55,11 @@ def test_metrics_reports_block_height(client):
 @pytest.mark.skip(reason="TODO(TF): add POST /peers/sync and enable this test")
 def test_peers_sync_exists(client):
     assert client.post("/peers/sync").status_code == 200
+
+
+def test_metrics_reports_difficulty(client):
+    from blockchain import DIFFICULTY
+
+    assert f"pow_difficulty {float(DIFFICULTY)}" in client.get("/metrics").text
+    client.post("/mine")
+    assert f"pow_difficulty {float(DIFFICULTY)}" in client.get("/metrics").text
